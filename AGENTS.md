@@ -97,6 +97,13 @@ For documentation changes, verify rendered headings, tables, code fences, paths,
 
 Never work directly on `main`. Use branches such as `docs/US-1122-login`, `prompts/mejora-analisis`, `test/regresion-pagos`, or `fix/typo-readme`. Follow the history's Conventional Commit style: `docs(context): ...`, `feat(prompts): ...`, or `chore(repo): ...`. Pull requests should explain the purpose, list affected phases or paths, link the relevant issue/Jira item when available, and describe validation. Include screenshots only when rendered or visual output changed.
 
+## Jira Reference
+
+Use the following default Jira workspace and project when syncing or loading backlog items:
+
+- **Site URL:** `https://hernandezemanuel11.atlassian.net/`
+- **Project Key:** `SCRUM`
+
 ## Security & Configuration
 
 Never commit tokens, credentials, `.env` files, private keys, or Postman environments. Keep only sanitized templates, and review material imported into `.context/` before committing it. Local MCP configs are allowed, provided you never commit files containing real credentials.
