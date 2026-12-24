@@ -7,8 +7,8 @@
 
 | Epic | Stories | Sin verificar | Estado de sincronización |
 | :--- | :--- | :--- | :--- |
-| [SCRUM-1] [Epic] Cuenta y acceso del profesional | 4 | 4 | Sincronizado con Jira |
-| [SCRUM-6] [Epic] Disponibilidad, agenda y gestión de turnos | 4 | 4 | Sincronizado con Jira |
+| [SCRUM-1] [Epic] Cuenta y acceso del profesional | 4 | 2 | Sincronizado con Jira |
+| [SCRUM-6] [Epic] Disponibilidad, agenda y gestión de turnos | 4 | 3 | Sincronizado con Jira |
 | [SCRUM-7] [Epic] Página pública y auto-reserva del cliente | 3 | 3 | Sincronizado con Jira |
 | [SCRUM-8] [Epic] Cancelación pública y notificaciones por correo | 3 | 3 | Sincronizado con Jira |
 | [SCRUM-9] [Epic] Gestión de clientes y límite del plan gratuito | 4 | 4 | Sincronizado con Jira |
@@ -23,26 +23,25 @@
 
 ## Pendiente de verificar contra la aplicación
 
-Las **18 historias** nacen en estado `Sin verificar` (etiqueta `sin-verificar` en Jira) y deben contrastarse contra la aplicación real mediante la skill `documentar-historia`:
+Verificadas el 23/12/2026 con `documentar-historia` (navegador automatizado sobre Producción): **`SCRUM-3`** (`Parcial` — defecto `#69` activo), **`SCRUM-5`** (`Implementada`) y **`SCRUM-11`** (`Parcial` — hueco `#52/#58` confirmado).
 
-* **SCRUM-2** — Registro de profesional y generación automática de URL pública (`slug`): confirmar validaciones reales, redirección, colisiones de `slug`, correo de bienvenida y mensajes ante correos rechazados (#15).
-* **SCRUM-3** — Inicio de sesión, cierre de sesión y protección de acceso al panel: confirmar mensaje ante credenciales inválidas, cookies/`middleware.ts` y si persiste el acceso al panel tras cerrar sesión (#69).
+Quedan **15 historias** en estado `Sin verificar` (incluyendo `SCRUM-17`, bloqueada por falta de entrega de correo en Mailinator, y `SCRUM-23`, no ejecutada para `>= 10` clientes por restricción de no carga masiva en Producción):
+
+* **SCRUM-2** — Registro de profesional y generación automática de URL pública (`slug`): confirmar validaciones reales, colisiones de `slug` (en `SCRUM-5` se observó sufijo `-147` para nombre único), correo de bienvenida y mensajes ante correos rechazados (#15).
 * **SCRUM-4** — Recuperación de contraseña del profesional: confirmar mensaje uniforme sin enumeración, vigencia de 1 hora (PKCE) y manejo de enlaces vencidos o reutilizados.
-* **SCRUM-5** — Visualización y copia de la URL pública del profesional en el panel: comprobar si la URL pública ya se muestra y se puede copiar o continúa ausente (#38, #44).
-* **SCRUM-10** — Configuración de disponibilidad recurrente y duración estándar: confirmar validaciones de solapamiento, reemplazo completo al guardar y cálculo de slots.
-* **SCRUM-11** — Bloqueo de días y horarios puntuales: confirmar alta/consulta/eliminación de bloqueos, uso real de `reason` y comportamiento frente a turnos ya confirmados (#52, #58).
-* **SCRUM-12** — Consulta de la agenda de turnos del profesional: confirmar vista disponible (diaria/semanal/mensual #57), datos mostrados, aislamiento por profesional y zonas horarias.
+* **SCRUM-10** — Configuración de disponibilidad recurrente y duración estándar: confirmar validaciones de solapamiento, reemplazo completo al guardar y cálculo de slots (se observó combo fijo 15/30/45/60/90/120 min).
+* **SCRUM-12** — Consulta de la agenda de turnos del profesional: confirmar vista lista/calendario observada en `/dashboard`, datos mostrados, aislamiento por profesional y zonas horarias.
 * **SCRUM-13** — Cancelación de turno por el profesional: confirmar restricción de turnos pasados, liberación del slot y envío de aviso al cliente.
-* **SCRUM-14** — Consulta pública de disponibilidad semanal sin cuenta: confirmar acceso sin login en `https://cita-ai.vercel.app/<slug>`, exclusión de turnos/bloqueos/pasado y uso móvil.
-* **SCRUM-15** — Creación de reserva sin cuenta y confirmación inmediata: confirmar validaciones del formulario público, estado `confirmed` y pantalla de confirmación.
+* **SCRUM-14** — Consulta pública de disponibilidad semanal sin cuenta: confirmar exclusión de pasado, anticipación máxima (#63) y uso móvil.
+* **SCRUM-15** — Creación de reserva sin cuenta y confirmación inmediata: confirmar validaciones del formulario público y comportamiento de cliente existente.
 * **SCRUM-16** — Prevención de superposición, control de concurrencia y zonas horarias: confirmar mensaje ante colisión (#41), conservación de datos y reservas desde otros husos horarios (#33, #35).
-* **SCRUM-17** — Cancelación pública por enlace del correo: confirmar que el enlace ya no devuelve 404/error de permisos (#19, #24, #26), liberación del slot y casos borde (turno ya cancelado/pasado/inexistente).
-* **SCRUM-18** — Correos de confirmación al cliente y aviso al profesional al reservar: confirmar llegada, contenido con enlace funcional de cancelación, latencia síncrona y entregabilidad/spam (#66).
-* **SCRUM-19** — Correo de aviso de cancelación a la contraparte: confirmar disparo en ambos sentidos (cliente y profesional), destinatario único y entregabilidad/spam (#55).
-* **SCRUM-20** — Listado y carga manual de clientes por el profesional: confirmar listado en panel, flujo de alta manual y bloqueo por límite (#50).
-* **SCRUM-21** — Conteo y aplicación del límite de 10 clientes únicos del plan gratuito: confirmar conteo por correo (no por turnos), continuidad para clientes existentes (#46) y respuesta `LIMIT_REACHED` (403) al cliente #11.
-* **SCRUM-22** — Experiencia del cliente final número 11 bloqueado: confirmar mensaje real mostrado al cliente (#61) y que el horario no quede ocupado.
-* **SCRUM-23** — Correo celebratorio y banner de límite en el panel del profesional: confirmar texto del correo, presencia del banner, etiqueta real del botón y acción al hacer clic.
+* **SCRUM-17** — Cancelación pública por enlace del correo: **bloqueada el 23/12/2026** porque no llegó ningún correo de confirmación a Mailinator tras >18 minutos; reintentar cuando se resuelva la entrega de correos.
+* **SCRUM-18** — Correos de confirmación al cliente y aviso al profesional al reservar: **crítico** — el 23/12/2026 no llegó correo de reserva ni al cliente ni al profesional en Mailinator.
+* **SCRUM-19** — Correo de aviso de cancelación a la contraparte: confirmar disparo en ambos sentidos y entregabilidad/spam (#55).
+* **SCRUM-20** — Listado y carga manual de clientes por el profesional: confirmar flujo de alta manual y bloqueo por límite (#50).
+* **SCRUM-21** — Conteo y aplicación del límite de 10 clientes únicos del plan gratuito: verificar en entorno aislado sin carga masiva en Producción.
+* **SCRUM-22** — Experiencia del cliente final número 11 bloqueado: verificar en entorno aislado sin carga masiva en Producción.
+* **SCRUM-23** — Correo celebratorio y banner de límite en el panel del profesional: confirmado que con `0` clientes no aparece banner; el límite `>= 10` requiere entorno aislado sin carga masiva en Producción.
 
 ## Contradicciones detectadas
 

@@ -1,6 +1,6 @@
-﻿# Dudas abiertas de las fases 1 a 4
+﻿# Dudas abiertas de las fases 1 a 5
 
-Consolidado de las secciones **“Preguntas abiertas”** de los entregables principales disponibles en `.context`, incorporando las dudas detectadas durante el refinamiento INVEST + Gherkin de las historias de usuario (Fase 4). Se conserva el contenido previo y se referencia el archivo de origen, la fase y, en Fase 4, la Epic y la Story correspondientes.
+Consolidado de las secciones **“Preguntas abiertas”** de los entregables principales disponibles en `.context`, incorporando las dudas detectadas durante el refinamiento INVEST + Gherkin (Fase 4) y la exploración en vivo + inspección estática Shift-Left (Fase 5). Se conserva el contenido previo y se referencia el archivo de origen, la fase, la Epic y la Story correspondientes.
 
 ## Fase 1 — Constitución
 
@@ -172,5 +172,21 @@ Consolidado de las secciones **“Preguntas abiertas”** de los entregables pri
 * **[SCRUM-9 / SCRUM-23]** ¿Qué mensaje o pantalla debe ver el profesional al hacer clic en el botón y dónde se registra ese clic para medir la hipótesis de conversión (> 15 %)?
 * **[SCRUM-9 / SCRUM-23]** ¿El correo celebratorio se dispara al registrarse el cliente `#10` o recién cuando el cliente `#11` es bloqueado (`#61`)?
 * **[SCRUM-9 / SCRUM-23]** ¿Cuál será el precio, contenido y modelo de cobro del futuro Plan Pro?
+
+## Fase 5 — Shift-Left Testing (Exploración en vivo e Inspección Estática)
+
+**Origen:** reportes `.context/testing/inspections/inspeccion-SCRUM-*.md` y exploración con Playwright sobre `https://cita-ai.vercel.app/` el 23/12/2026.
+
+* **[SCRUM-1 / SCRUM-3]** Confirmado en Producción que al pulsar `"Salir"` no redirige a `/login` y mantiene citas visibles en pantalla, y navegar directo a `/dashboard` sin sesión tampoco redirige (`#69`). ¿Cuál es la prioridad de corrección y se aprueba exigir HTTP `401` en `/api/*` privados y atributos `HttpOnly` + `Secure` + `SameSite`?
+* **[SCRUM-1 / SCRUM-3]** ¿Cuál es el texto oficial de error de login (`"Email o contraseña incorrectos"` de v0.3 vs. `"Email o contraseña inválidos."` observado) y qué debe informarse si la cuenta aún no confirmó su correo de Supabase Auth?
+* **[SCRUM-1 / SCRUM-5]** ¿Es intencional asignar siempre un sufijo numérico aleatorio al `slug` (se observó `-147` para un nombre único) en lugar de sufijos incrementales `-2`, `-3` solo ante colisión (v0.3 §3.4)?
+* **[SCRUM-1 / SCRUM-5]** ¿Debe retirarse o condicionarse la leyenda `"Profesional verificado"` y `"Atención Online / Presencial"` que hoy aparece de forma fija en el perfil público de cuentas descartables recién creadas?
+* **[SCRUM-1 / SCRUM-5]** ¿Cuál es el fallback esperado si el navegador bloquea el acceso a `navigator.clipboard` al pulsar `"Copiar enlace"`?
+* **[SCRUM-6 / SCRUM-11]** Confirmado en Producción que crear un bloqueo sobre un turno confirmado (`10:00`) se guarda en silencio y deja el turno confirmado en `"Próximas Citas"` (`#52`, `#58`). ¿Qué opción de negocio aprueba Producto para desbloquear esta historia?
+* **[SCRUM-6 / SCRUM-11]** Dado que `Motivo (Opcional)` sí está activo en UI (contradiciendo `04-notas-tecnicas.md`), ¿cuál es su longitud máxima y se reemplazará el `window.confirm` nativo al eliminar por un modal integrado?
+* **[SCRUM-8 / SCRUM-17]** **Crítico:** tras una reserva real (`201`), no llegó ningún correo de confirmación ni enlace de cancelación a Mailinator tras >18 minutos (ni aviso al profesional). ¿Cuál es la causa en Producción (restricción de dominio de prueba de Resend, credencial o error silencioso) y cuál es la ruta/token real de cancelación pública?
+* **[SCRUM-8 / SCRUM-17]** ¿El enlace de cancelación pública exige confirmación en dos pasos (`GET` muestra detalle + botón `POST` cancela) para evitar cancelaciones accidentales por previsualizadores de correo?
+* **[SCRUM-9 / SCRUM-23]** ¿Deben mantenerse o retirarse las tarjetas `"Clientes Totales"` e `"Ingresos Mes"` (`-- / En desarrollo`) observadas en `/dashboard`, dado que pagos y reportes están fuera de alcance en `prd.md` §1?
+* **[SCRUM-9 / SCRUM-23]** ¿Se mostrará un indicador de cupo (`X/10`) antes de llegar al límite, y cuándo habrá un entorno aislado (UAT) para verificar el límite de 10 clientes sin carga masiva en Producción?
 
 
