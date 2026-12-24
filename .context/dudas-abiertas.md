@@ -1,6 +1,6 @@
-﻿# Dudas abiertas de las fases 1 a 3
+﻿# Dudas abiertas de las fases 1 a 4
 
-Consolidado de las secciones **“Preguntas abiertas”** de los entregables principales disponibles en `.context`. Se conserva el contenido y se referencia el archivo de origen y la fase correspondiente.
+Consolidado de las secciones **“Preguntas abiertas”** de los entregables principales disponibles en `.context`, incorporando las dudas detectadas durante el refinamiento INVEST + Gherkin de las historias de usuario (Fase 4). Se conserva el contenido previo y se referencia el archivo de origen, la fase y, en Fase 4, la Epic y la Story correspondientes.
 
 ## Fase 1 — Constitución
 
@@ -85,5 +85,92 @@ Consolidado de las secciones **“Preguntas abiertas”** de los entregables pri
 * ¿Cuál es el proceso aprobado para crear, limpiar y restablecer datos tras una prueba?
 * ¿Se corrigió la anonimización de `professionals` y se regeneran slugs ficticios?
 * ¿Qué controles evitan que las pruebas envíen correos o creen turnos reales?
+
+## Fase 4 — Especificaciones (Refinamiento del Backlog)
+
+**Origen:** `.context/PBI/epic-tree.md` y archivos `story.md` refinados el 23/12/2026 (`SCRUM-1` a `SCRUM-23`).
+
+### Epic SCRUM-1 — Cuenta y acceso del profesional
+
+* **[SCRUM-1 / SCRUM-2]** ¿Qué dominios de correo rechaza actualmente Supabase Auth o la aplicación (como `@example.com` en el ticket `#15`) y cuál es el texto de error esperado?
+* **[SCRUM-1 / SCRUM-2]** ¿Sigue existiendo un asistente de configuración inicial tras el registro o el usuario aterriza directamente en el panel?
+* **[SCRUM-1 / SCRUM-2]** ¿Qué reglas exactas de validación de nombre, correo y contraseña están vigentes hoy en la aplicación frente al borrador v0.3?
+* **[SCRUM-1 / SCRUM-2]** ¿Se requiere confirmación de correo electrónico antes de poder operar o el inicio de sesión es inmediato al registrarse?
+* **[SCRUM-1 / SCRUM-3]** ¿Sigue abierto y reproducible el ticket `#69` (acceso al panel sin contraseña después de cerrar sesión)?
+* **[SCRUM-1 / SCRUM-3]** ¿Debe bloquearse temporalmente la cuenta o aplicarse rate limiting ante intentos fallidos repetidos de login (`TBD` en v0.3 §3.3)?
+* **[SCRUM-1 / SCRUM-3]** ¿Cuál es la política formal de expiración de sesión por inactividad y revocación de tokens en el servidor al cerrar sesión?
+* **[SCRUM-1 / SCRUM-4]** ¿Cuál es el mensaje exacto y la pantalla esperada cuando el enlace de recuperación venció (> 1 hora) o ya fue utilizado?
+* **[SCRUM-1 / SCRUM-4]** Al usar flujo PKCE, ¿funciona el enlace de recuperación si el profesional lo solicita en la computadora y lo abre desde el celular (o viceversa)?
+* **[SCRUM-1 / SCRUM-4]** ¿Por qué un tercio del soporte corresponde a «olvidé mi contraseña» (entregabilidad/spam, vencimiento o fricción en el flujo)?
+* **[SCRUM-1 / SCRUM-4]** ¿Se invalidan automáticamente las sesiones activas previas al cambiar la contraseña?
+* **[SCRUM-1 / SCRUM-5]** ¿Ya se implementó la visualización de la URL pública en el panel desde mayo de 2026 o sigue faltando (`#38`, `#44`)?
+* **[SCRUM-1 / SCRUM-5]** ¿En qué ubicación exacta del panel debe mostrarse la URL pública y cuál es el feedback visual esperado al copiarla?
+* **[SCRUM-1 / SCRUM-5]** ¿Podrá el profesional editar o personalizar su `slug` desde configuración o será siempre inmutable tras el registro?
+* **[SCRUM-1 / SCRUM-5]** ¿Cuándo se apuntará el dominio `cita.ai` para que el enlace mostrado en el panel use el dominio propio?
+
+### Epic SCRUM-6 — Disponibilidad, agenda y gestión de turnos
+
+* **[SCRUM-6 / SCRUM-10]** ¿Debe restringirse `appointment_duration_minutes` a múltiplos de 5 o 15 minutos, o seguir aceptando cualquier entero positivo (`TBD` en v0.3 §4.2)?
+* **[SCRUM-6 / SCRUM-10]** ¿Qué ocurre con turnos futuros ya confirmados si el profesional reduce su franja horaria o cambia la duración estándar?
+* **[SCRUM-6 / SCRUM-10]** ¿Qué mensaje preventivo o de confirmación debe mostrar la UI para evitar que el profesional pierda días configurados al sobrescribir la disponibilidad?
+* **[SCRUM-6 / SCRUM-10]** ¿Se requerirá soporte para horarios que cruzan la medianoche o queda descartado?
+* **[SCRUM-6 / SCRUM-11]** *(Bloqueador de estimación)* ¿Qué debe ocurrir cuando un profesional bloquea fechas que ya tienen turnos confirmados (`#52`, `#58`): impedir el bloqueo, cancelarlos en lote notificando a los clientes, o permitirlo mostrando un listado de turnos afectados?
+* **[SCRUM-6 / SCRUM-11]** ¿Se debe habilitar y mostrar el campo `time_blocks.reason` en el panel del profesional?
+* **[SCRUM-6 / SCRUM-11]** ¿Se permite crear bloqueos en fechas pasadas o solapados entre sí, y cómo se validan rangos de días completos?
+* **[SCRUM-6 / SCRUM-12]** ¿Qué vistas de agenda deben soportarse (solo diaria como reporta `#57`, semanal o mensual)?
+* **[SCRUM-6 / SCRUM-12]** ¿Se incorporará un estado *No se presentó* (*no-show*, pedido en `#71` y `TBD` en v0.3 §9)?
+* **[SCRUM-6 / SCRUM-12]** ¿Cómo deben filtrarse o mostrarse los turnos cancelados y pasados en el panel?
+* **[SCRUM-6 / SCRUM-12]** ¿Existe o debe existir una funcionalidad de carga manual de turnos por parte del profesional (mencionada en la transcripción `00:03:16`, sin endpoint documentado)?
+* **[SCRUM-6 / SCRUM-13]** ¿Debe el profesional indicar un motivo al cancelar un turno y mostrarse dicho motivo en el correo al cliente (`TBD` en v0.3 §6.3)?
+* **[SCRUM-6 / SCRUM-13]** ¿Se requiere un diálogo de confirmación antes de ejecutar la cancelación desde el panel para evitar cancelaciones accidentales?
+* **[SCRUM-6 / SCRUM-13]** ¿Existe alguna ventana mínima de aviso para que el profesional cancele un turno o puede hacerlo hasta el momento de inicio?
+
+### Epic SCRUM-7 — Página pública y auto-reserva del cliente
+
+* **[SCRUM-7 / SCRUM-14]** ¿Cuál debe ser la anticipación máxima permitida para reservar a futuro (`TBD` en v0.3 §5.2 y ticket `#63`)?
+* **[SCRUM-7 / SCRUM-14]** ¿Qué matriz de navegadores, sistemas operativos y resoluciones móviles debe garantizarse?
+* **[SCRUM-7 / SCRUM-14]** ¿Qué pantalla y mensaje exactos deben mostrarse cuando el `slug` no existe o cuando el profesional aún no configuró disponibilidad?
+* **[SCRUM-7 / SCRUM-14]** ¿Se debe mostrar explícitamente la zona horaria en la que se presentan los slots en la página pública?
+* **[SCRUM-7 / SCRUM-15]** ¿Cuáles son las reglas exactas de validación (longitudes, caracteres permitidos) y mensajes de error del formulario público de reserva?
+* **[SCRUM-7 / SCRUM-15]** ¿Cómo debe manejarse cuando una persona reserva para otra (p. ej., madre/padre para un hijo, entrevista #6 y ticket `#40`), dado que solo se pide nombre y correo y `clients.email` es único global?
+* **[SCRUM-7 / SCRUM-15]** ¿Qué ocurre si un correo ya registrado en `clients` vuelve a reservar ingresando un nombre diferente: se mantiene el nombre original o se sobrescribe globalmente?
+* **[SCRUM-7 / SCRUM-15]** ¿Se agregará protección contra envíos duplicados (doble clic) y rate limiting en `POST /api/public/appointments`?
+* **[SCRUM-7 / SCRUM-16]** ¿Cuál fue la causa real del primer caso de turno duplicado (`#33`, donde uno se cargó a mano y otro por enlace)?
+* **[SCRUM-7 / SCRUM-16]** ¿Cuándo se implementará una transacción atómica o restricción de exclusión en PostgreSQL para cerrar completamente la ventana de carrera en `POST /api/public/appointments`?
+* **[SCRUM-7 / SCRUM-16]** ¿Cómo se almacena y selecciona la zona horaria del profesional (campo de configuración, detección del navegador o fija)?
+* **[SCRUM-7 / SCRUM-16]** ¿Qué código HTTP y formato de respuesta debe devolver `POST /api/public/appointments` ante colisión de concurrencia?
+
+### Epic SCRUM-8 — Cancelación pública y notificaciones por correo
+
+* **[SCRUM-8 / SCRUM-17]** ¿Se definirá una ventana mínima para cancelar (p. ej., 2 o 24 horas antes, o configurable por profesional), o seguirá abierto hasta el minuto previo?
+* **[SCRUM-8 / SCRUM-17]** ¿Qué mecanismo de autorización seguro (token firmado/opaco, UUID con verificación adicional) protege hoy `POST /api/public/appointments/[id]/cancel` dado el uso de *service role*?
+* **[SCRUM-8 / SCRUM-17]** ¿El enlace de cancelación requiere confirmación explícita en pantalla o cancela automáticamente al hacer `GET` (riesgo ante previsualizadores de correo)?
+* **[SCRUM-8 / SCRUM-17]** ¿Cuál es el mensaje exacto que debe ver el cliente ante un turno pasado, ya cancelado o con enlace inválido?
+* **[SCRUM-8 / SCRUM-18]** ¿Qué proveedor de correo está efectivamente activo hoy en producción (SendGrid, Supabase o Resend) y cuándo se verificará un dominio propio para resolver el spam (`#66`)?
+* **[SCRUM-8 / SCRUM-18]** Si el servicio de correo falla durante el envío síncrono de `POST /api/public/appointments`, ¿el turno queda confirmado sin enlace de cancelación, se revierte la reserva o se reintenta en segundo plano?
+* **[SCRUM-8 / SCRUM-18]** ¿Cuándo se migrará el envío de correos a un proceso asíncrono para no penalizar la latencia de la reserva?
+* **[SCRUM-8 / SCRUM-18]** ¿Qué campos exactos (zona horaria, modalidad, nombre del profesional) deben incluirse obligatoriamente en el correo de confirmación?
+* **[SCRUM-8 / SCRUM-19]** ¿Debe enviarse también un correo de confirmación de cancelación a la parte que canceló, o mantenerse únicamente para la contraparte?
+* **[SCRUM-8 / SCRUM-19]** ¿Cuándo se verificará un dominio propio de correo para evitar que los avisos de cancelación caigan en spam (`#55`)?
+* **[SCRUM-8 / SCRUM-19]** Si falla el envío del correo de cancelación, ¿la cancelación del turno se mantiene aplicada y existe algún reintento o alerta?
+* **[SCRUM-8 / SCRUM-19]** ¿Se reconsiderará incorporar el recordatorio del día anterior en una iniciativa o release posterior?
+
+### Epic SCRUM-9 — Gestión de clientes y límite del plan gratuito
+
+* **[SCRUM-9 / SCRUM-20]** ¿Cómo se asocia en la base de datos un cliente cargado manualmente sin turnos en `appointments`, y cómo garantiza RLS que `GET /api/clients` no exponga clientes de otros profesionales?
+* **[SCRUM-9 / SCRUM-20]** ¿Un cliente cargado manualmente sin reservas cuenta inmediatamente dentro de los 10 clientes únicos del plan gratuito?
+* **[SCRUM-9 / SCRUM-20]** ¿Cuál es el endpoint exacto, los campos y las validaciones de la carga manual de clientes?
+* **[SCRUM-9 / SCRUM-20]** ¿Puede el profesional editar o eliminar un cliente de su listado, y eso liberaría cupo del límite de 10 clientes?
+* **[SCRUM-9 / SCRUM-21]** Si el único turno de un cliente nuevo se cancela (`cancelled`), ¿ese cliente sigue ocupando uno de los 10 cupos del plan gratuito o libera el cupo?
+* **[SCRUM-9 / SCRUM-21]** ¿El conteo de correos electrónicos es insensible a mayúsculas/minúsculas y espacios laterales?
+* **[SCRUM-9 / SCRUM-21]** ¿Qué ocurre si dos clientes nuevos (#10 y #11) reservan en el mismo instante sin transacción atómica: podrían quedar 11 clientes únicos?
+* **[SCRUM-9 / SCRUM-21]** ¿Cuándo se agregará el índice en base de datos para la consulta de conteo de clientes únicos y el campo `plan_tier` activo?
+* **[SCRUM-9 / SCRUM-22]** ¿Se actualizará el texto del mensaje mostrado al cliente `#11` para evitar la confusión reportada en `#61` (y se mostrará algún dato de contacto del profesional)?
+* **[SCRUM-9 / SCRUM-22]** ¿Se notificará al profesional en tiempo real cuando un cliente `#11` es bloqueado para que no pierda la oportunidad de negocio (`#61`)?
+* **[SCRUM-9 / SCRUM-22]** ¿Se reemplazará el `alert` nativo por un componente visual claro integrado en el formulario de reserva?
+* **[SCRUM-9 / SCRUM-23]** ¿Cuál es la etiqueta definitiva del botón del banner en producción y coincide con «Más información sobre el Plan Pro» (`05-hilo-mail-cambio-de-alcance.md`)?
+* **[SCRUM-9 / SCRUM-23]** ¿Qué mensaje o pantalla debe ver el profesional al hacer clic en el botón y dónde se registra ese clic para medir la hipótesis de conversión (> 15 %)?
+* **[SCRUM-9 / SCRUM-23]** ¿El correo celebratorio se dispara al registrarse el cliente `#10` o recién cuando el cliente `#11` es bloqueado (`#61`)?
+* **[SCRUM-9 / SCRUM-23]** ¿Cuál será el precio, contenido y modelo de cobro del futuro Plan Pro?
 
 
