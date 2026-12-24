@@ -2,6 +2,8 @@
 **ID:** SCRUM-17
 **Epic:** SCRUM-8
 **Implementación:** Sin verificar
+**Modo de exploración:** Navegador automatizado
+**Entorno observado:** Producción (`https://cita-ai.vercel.app/`) · 23/12/2026
 **Estado de sincronización:** Sincronizado con Jira
 **Estado:** Refinado
 
@@ -11,12 +13,12 @@ Como cliente final, quiero cancelar mi turno desde el enlace incluido en el corr
 ## Análisis INVEST
 | Criterio | Cumple | Observación |
 | :--- | :--- | :--- |
-| Independiente | Sí | Depende de contar con una reserva creada y su enlace de cancelación (`SCRUM-15`, `SCRUM-18`). |
+| Independiente | No | **Dependencia operativa bloqueante observada:** sin recepción del correo de confirmación (`SCRUM-18`) no es posible acceder al enlace de cancelación. |
 | Negociable | Sí | La interfaz de la pantalla de confirmación de cancelación admite ajustes. |
 | Valiosa | Sí | Elimina fricción de cancelar por chat (Sofía) y evita fallas graves de confianza como el incidente de marzo (`#19`, `#24`, `#26`). |
-| Estimable | Parcial | Siguen pendientes la ventana mínima de cancelación (`TBD`, hoy hasta 1 minuto antes) y el mecanismo seguro de autorización en reemplazo del ID directo con *service role*. |
+| Estimable | Parcial | Siguen pendientes la ventana mínima de cancelación (`TBD`), la seguridad del endpoint sobre *service role* y la causa por la que hoy no llegan los correos transaccionales a Mailinator. |
 | Pequeña | Sí | Cubre únicamente el flujo público de cancelación (`POST /api/public/appointments/[id]/cancel`). |
-| Testeable | Sí | Verificable mediante enlace del correo, liberación de slot y pruebas de casos borde (pasado, repetido, ID inexistente). |
+| Testeable | Parcial | Actualmente **bloqueada para prueba E2E con casillas descartables**: el correo de confirmación nunca llegó a `qa-cliente-20261223@mailinator.com` tras 18 minutos. |
 
 ## Criterios de Aceptación (Gherkin)
 
@@ -44,24 +46,33 @@ Como cliente final, quiero cancelar mi turno desde el enlace incluido en el corr
 **When** se inspecciona el formato del enlace y el mecanismo de autorización
 **Then** el identificador no debe ser secuencial ni fácilmente adivinable (p. ej., UUID o token firmado de cancelación) para reducir el riesgo de cancelaciones no autorizadas
 
+## Comportamiento observado
+| Qué hace | Evidencia | Qué decía la documentación |
+| :--- | :--- | :--- |
+| Tras completar una reserva real (`POST /api/public/appointments` → `201`), la pantalla `/booking/success` muestra `"¡Cita Confirmada!"`, `"Te hemos enviado un email de confirmación. Revisa tu bandeja de entrada (y la carpeta de spam)."` y `"¿Necesitas hacer cambios? Revisa el link de cancelación en tu correo."` | `evidence/2026-12-23-confirmacion-reserva-aviso-link-cancelacion.png` | Coincide con `03-especificacion-funcional-v0.3.md` §5.1, §6.1 y `nota-ambientes-y-accesos.md` (el enlace de cancelación se entrega exclusivamente por correo) |
+| Transcurridos más de 18 minutos desde la confirmación de la reserva, el buzón descartable del cliente (`qa-cliente-20261223@mailinator.com`) permanece vacío (y el del profesional tampoco recibió aviso de reserva, aunque el correo de Supabase Auth `Confirm Your Signup` sí había llegado en segundos) | `evidence/2026-12-23-mailinator-sin-correo-confirmacion.png` | **Contradice** `05-hilo-mail-cambio-de-alcance.md` (que afirmaba que los correos de confirmación/aviso estaban andando con Resend) y `nota-ambientes-y-accesos.md` (que indicaba usar Mailinator para abrir el enlace de cancelación). Probablemente bloqueado por dominio de prueba de Resend (que en plan gratuito solo permite enviar al correo del dueño de la cuenta), pero la causa exacta no fue confirmada en backend |
+
 ## Notas de QA
-* **Riesgo de seguridad crítico:** `04-notas-tecnicas.md` advierte explícitamente que este endpoint usa *service role* y es el lugar más delicado del código; verificar el tipo de ID/token usado en el enlace real.
-* **Regresión histórica:** los tickets `#19`, `#24` y `#26` reportaron error 404 y fallo de permisos durante una semana en marzo 2026; verificar en el flujo real que la corrección sigue vigente.
+* **Por qué permanece `Sin verificar`:** al no recibirse el correo de confirmación en Mailinator, no fue posible obtener la URL real de cancelación ni recorrer el flujo completo de cancelación pública. (Además, probar manualmente `/cancel/<uuid>` y `/appointments/<uuid>/cancel` devolvió 404 genérico de Next.js.)
+* **Impacto crítico para `SCRUM-17` y `SCRUM-18`:** si hoy Resend está restringido al dominio de prueba sin dominio verificado, **ningún cliente final externo está recibiendo el correo de confirmación ni el enlace de cancelación** en Producción. Verificar de inmediato con desarrollo.
 
 ## Fuentes
 | Dato / afirmación | De dónde sale |
 | :--- | :--- |
 | Cancelación sin cuenta ni contraseña desde el enlace del correo de confirmación | `.context/Confluence-corporativo/01-minuta-kickoff.md`; `.context/Confluence-corporativo/02-notas-entrevistas.md` · Entrevista 4 (Sofía); `.context/architecture/prd.md` · §3 Feature 4 |
 | Restricción de turno no pasado, cambio a `cancelled`, liberación del horario y aviso a la otra parte | `.context/Confluence-corporativo/03-especificacion-funcional-v0.3.md` · §6.1, §6.3 (borrador histórico) |
-| Endpoint `POST /api/public/appointments/[id]/cancel` con *service role* y advertencia de seguridad si se adivina un ID | `.context/Confluence-corporativo/04-notas-tecnicas.md` · `endpoints` |
+| Endpoint `POST /api/public/appointments/[id]/cancel` con *service role* y advertencia de seguridad | `.context/Confluence-corporativo/04-notas-tecnicas.md` · `endpoints` |
 | Incidente de 404/permisos en marzo 2026 (#19, #24, #26) y ausencia de ventana mínima (hoy hasta 1 minuto antes) | `.context/Confluence-corporativo/06-tickets-soporte-resumen.md` · #19, #24, #26; `transcripcion-reunion-2026-05-19.md` · `00:02:24`, `00:11:01`–`00:11:26` |
-| Textos exactos ante turno pasado/ya cancelado/inexistente y requisito de token firmado o UUID no secuencial | **Hipótesis** — ningún documento define mensajes de error exactos ni el mecanismo formal de autorización del enlace |
+| Pantalla `/booking/success` remite al enlace de cancelación en el correo tras `POST /api/public/appointments` (`201`) | **Observado** — Producción (`https://cita-ai.vercel.app/`), 23/12/2026. Evidencia: `evidence/2026-12-23-confirmacion-reserva-aviso-link-cancelacion.png` |
+| Ausencia total de correo de confirmación (ni enlace de cancelación) en Mailinator tras >18 minutos de la reserva | **Observado** — Producción (`https://cita-ai.vercel.app/` + Mailinator), 23/12/2026. Evidencia: `evidence/2026-12-23-mailinator-sin-correo-confirmacion.png` |
+| Textos exactos ante turno pasado/ya cancelado/inexistente, mecanismo de token firmado y causa exacta del no envío de correos | **Hipótesis** — ningún documento los especifica ni se accedió a logs de backend/Resend |
 
 ## Contradicciones detectadas
-* Ninguna contradicción entre documentos, pero existe una brecha entre la necesidad de los entrenadores (cancelaciones 15 minutos antes, entrevista Carlos) y el comportamiento actual sin ventana mínima.
+* **Entrega de correo de confirmación y enlace de cancelación:** `05-hilo-mail-cambio-de-alcance.md` (28/02/2026) asegura que los correos de confirmación, aviso y cancelación funcionan con Resend, y `nota-ambientes-y-accesos.md` (21/05/2026) indica usar Mailinator para leer el correo y abrir el enlace de cancelación; el 23/12/2026 no llegó ningún correo de reserva ni al cliente ni al profesional en Mailinator (aunque el correo de Supabase Auth sí llegó). Se reporta sin asumir si es restricción de dominio de prueba de Resend o un fallo de configuración.
 
 ## Preguntas abiertas
-* ¿Se definirá una ventana mínima para cancelar (p. ej., 2 horas o 24 horas antes, o configurable por profesional), o seguirá abierto hasta el minuto previo (`transcripcion-reunion-2026-05-19.md` `00:11:01`)?
-* ¿Qué mecanismo de autorización seguro (token firmado/opaco, UUID con verificación adicional) protege hoy `POST /api/public/appointments/[id]/cancel` dado el uso de *service role*?
-* ¿El enlace de cancelación requiere una confirmación explícita en pantalla (botón «Confirmar cancelación») o cancela automáticamente al hacer `GET` (riesgo ante previsualizadores de correo)?
+* ¿Por qué no se entregaron los correos de confirmación de reserva al cliente ni de aviso al profesional en Mailinator el 23/12/2026 (restricción del dominio de prueba de Resend, API key vencida o error silencioso)?
+* ¿Cuál es la ruta real del enlace de cancelación pública y qué mecanismo de autorización seguro protege `POST /api/public/appointments/[id]/cancel` dado el uso de *service role*?
+* ¿Se definirá una ventana mínima para cancelar (p. ej., 2 o 24 horas antes, o configurable por profesional), o seguirá abierto hasta el minuto previo (`transcripcion-reunion-2026-05-19.md` `00:11:01`)?
+* ¿El enlace de cancelación requiere confirmación explícita en pantalla o cancela automáticamente al hacer `GET`?
 * ¿Cuál es el mensaje exacto que debe ver el cliente ante un turno pasado, ya cancelado o con enlace inválido?
