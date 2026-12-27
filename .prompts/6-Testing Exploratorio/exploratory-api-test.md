@@ -27,7 +27,8 @@ Solo entonces pregúntame lo que no está escrito:
 *   Qué endpoint y método quiero explorar, si no viene del handoff.
 *   Payloads inválidos que te parezcan relevantes probar.
 
-**Los requisitos de autenticación no se piden por chat, y el `.env` no se abre para leer valores.** El token o la API key salen del `.env` de la raíz (`API_BEARER_TOKEN`, ver `.env.example`): cárgalo en la shell con `set -a; . ./.env; set +a` y referencia la variable, nunca el valor. Si falta la variable, dime cuál falta por su nombre y anótalo en "Sin cobertura".
+**Los requisitos de autenticación no se piden por chat, y el `.env` no se abre para leer valores.** El token o la API key salen del `.env` de la raíz (`API_BEARER_TOKEN`, o bien `TEST_USER_EMAIL` y `TEST_USER_PASSWORD` si el token se obtiene mediante login; ver `.env.example`): cárgalo en la shell con `set -a; . ./.env; set +a` y referencia la variable, nunca el valor.
+*   **Fallback con cuenta descartable (Mailinator — crear una sola vez y reutilizar):** si `.env` ya tiene `API_BEARER_TOKEN` o `TEST_USER_EMAIL`/`TEST_USER_PASSWORD`, **reutiliza esas credenciales** sin crear cuentas nuevas. Solo si el flujo requiere autenticación de usuario y no existe `.env` o faltan esas variables, **genera una única cuenta descartable con Mailinator**, **guárdala en `.env`** a partir de `.env.example` (verificando que esté en `.gitignore`) para reutilizarla en el resto de la Fase 6, autentícate para obtener el token en memoria/shell —sin exponer nunca contraseñas ni tokens en claro en el reporte, collections o ejemplos `curl`— y **deja registro explícito en el reporte de sesión** de que se utilizó esta opción (correo descartable generado, variables faltantes en `.env` y guardado para reutilización). Si la API requiere una clave de servicio que no puede generarse por registro, dime qué variable falta por su nombre y anótalo en "Sin cobertura".
 
 ### **Uso de Entrada desde UI (si aplica)**
 Si recibes el documento de UI:
@@ -94,6 +95,7 @@ Al terminar, confírmame:
 **Fecha:** [fecha]
 **Entorno:** [nombre real del entorno, según environments.md]
 **Modo de ejecución:** [Ejecutado / Solo diseñado]
+**Autenticación / cuenta de prueba:** [.env (`API_BEARER_TOKEN` / `TEST_USER_EMAIL`) / Cuenta descartable Mailinator (`<correo>`, fallback por ausencia de `.env` o variables)]
 
 ## Fuente de Entrada
 *   [Directa | Documento UI]
@@ -129,6 +131,7 @@ Al terminar, confírmame:
 
 - **Lo que no se ejecutó no se reporta como pasado.** Un caso sin respuesta observada se marca *No ejecutado*, nunca *PASS*.
 - **Nunca escribas un token, una API key ni una contraseña en claro**, en ningún archivo: ni en la collection, ni en el environment, ni en un `curl` de ejemplo. Usa variables.
+- **Si usaste el fallback de cuenta descartable con Mailinator**, déjalo registrado explícitamente en el encabezado (`Autenticación / cuenta de prueba`) y en **Sin cobertura** (indicando que faltaba `.env` o `TEST_USER_EMAIL`/`TEST_USER_PASSWORD`).
 - Usa los nombres de entorno reales del proyecto, los que están en `environments.md`.
 - Las dos últimas secciones nunca se omiten. Si no quedó nada sin cubrir, escribe *"Ninguna"* y sigue.
 

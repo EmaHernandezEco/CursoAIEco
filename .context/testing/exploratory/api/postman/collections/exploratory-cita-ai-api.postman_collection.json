@@ -1,0 +1,190 @@
+{
+  "info": {
+    "name": "Cita.ai - Exploratory API Testing (Capa 2)",
+    "description": "Colección de pruebas exploratorias de API para Cita.ai (Producción), basada en system-design.md y los 4 handoffs UI -> API/DB. Sin credenciales en claro: cargar sessionCookie o apiBearerToken en el environment de Postman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "A. Seguridad sin sesión (401 esperado)",
+      "item": [
+        {
+          "name": "A1 - GET /api/appointments (sin sesión)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/appointments" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza sin sesión (401)', () => pm.response.to.have.status(401));"] } }]
+        },
+        {
+          "name": "A2 - GET /api/clients (sin sesión)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clients" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza sin sesión (401)', () => pm.response.to.have.status(401));"] } }]
+        },
+        {
+          "name": "A3 - GET /api/availability/blocks (sin sesión)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/availability/blocks" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza sin sesión (401)', () => pm.response.to.have.status(401));"] } }]
+        },
+        {
+          "name": "A4 - POST /api/availability/blocks (sin sesión)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"start_time\": \"2026-12-30T12:00:00.000Z\",\n  \"end_time\": \"2026-12-30T13:00:00.000Z\",\n  \"reason\": \"QA no auth\"\n}" },
+            "url": "{{baseUrl}}/api/availability/blocks"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza sin sesión (401)', () => pm.response.to.have.status(401));"] } }]
+        },
+        {
+          "name": "A5 - DELETE /api/availability/blocks (sin sesión)",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/availability/blocks?id=00000000-0000-0000-0000-000000000000" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza sin sesión (401)', () => pm.response.to.have.status(401));"] } }]
+        },
+        {
+          "name": "A6 - POST /api/availability/rules (sin sesión)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rules\": []\n}" },
+            "url": "{{baseUrl}}/api/availability/rules"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza sin sesión (401)', () => pm.response.to.have.status(401));"] } }]
+        },
+        {
+          "name": "A7 - PUT /api/professionals/settings (sin sesión)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"appointment_duration_minutes\": 60\n}" },
+            "url": "{{baseUrl}}/api/professionals/settings"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza sin sesión (401)', () => pm.response.to.have.status(401));"] } }]
+        },
+        {
+          "name": "A8 - POST /api/appointments/{{appointmentIdFuture}}/cancel (sin sesión)",
+          "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/api/appointments/{{appointmentIdFuture}}/cancel" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza sin sesión (401)', () => pm.response.to.have.status(401));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "B. Endpoints públicos (Portal y reservas)",
+      "item": [
+        {
+          "name": "B1 - GET /api/public/availability (Happy Path 2026-12-31)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/public/availability?professionalId={{professionalId}}&date=2026-12-31" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "pm.test('Latencia < 500ms', () => pm.expect(pm.response.responseTime).to.be.below(500));"] } }]
+        },
+        {
+          "name": "B2 - GET /api/public/availability (Fecha pasada RN-03)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/public/availability?professionalId={{professionalId}}&date=2025-12-18" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza fecha pasada (400) o devuelve slots vacíos', () => { pm.expect(pm.response.code).to.be.oneOf([400, 422]); });"] } }]
+        },
+        {
+          "name": "B3 - GET /api/public/availability (Sin parámetros)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/public/availability" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] } }]
+        },
+        {
+          "name": "B4 - GET /api/public/availability (professionalId inválido)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/public/availability?professionalId=invalid-id&date=2026-12-31" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] } }]
+        },
+        {
+          "name": "B5 - GET /api/public/availability (Fecha malformada)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/public/availability?professionalId={{professionalId}}&date=9999-99-99" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] } }]
+        },
+        {
+          "name": "B6 - POST /api/public/appointments (Payload vacío)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/public/appointments"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] } }]
+        },
+        {
+          "name": "B7 - POST /api/public/appointments (Solo espacios + email inválido)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"professionalId\": \"{{professionalId}}\",\n  \"startTime\": \"2026-12-31T18:00:00.000Z\",\n  \"clientName\": \"     \",\n  \"clientEmail\": \"no-es-email\"\n}" },
+            "url": "{{baseUrl}}/api/public/appointments"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] } }]
+        },
+        {
+          "name": "B8 - POST /api/public/appointments (Slot ocupado 409 + mass assignment)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"professionalId\": \"{{professionalId}}\",\n  \"startTime\": \"2026-12-31T19:00:00.000Z\",\n  \"clientName\": \"QA Cliente Eco\",\n  \"clientEmail\": \"{{testClientEmail}}\",\n  \"status\": \"cancelled\"\n}" },
+            "url": "{{baseUrl}}/api/public/appointments"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 409 SLOT_OCCUPIED', () => pm.response.to.have.status(409));"] } }]
+        },
+        {
+          "name": "B9 - POST /api/public/appointments/{{appointmentIdFuture}}/cancel (Cancelación pública sin token)",
+          "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/api/public/appointments/{{appointmentIdFuture}}/cancel" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Requiere token de autorización (401/403)', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "C. Endpoints privados (Requiere Cookie de sesión)",
+      "item": [
+        {
+          "name": "C1 - GET /api/appointments (Autenticado)",
+          "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "{{sessionCookie}}" }], "url": "{{baseUrl}}/api/appointments" }
+        },
+        {
+          "name": "C2 - GET /api/clients (Autenticado)",
+          "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "{{sessionCookie}}" }], "url": "{{baseUrl}}/api/clients" }
+        },
+        {
+          "name": "C3 - GET /api/availability/blocks (Autenticado)",
+          "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "{{sessionCookie}}" }], "url": "{{baseUrl}}/api/availability/blocks" }
+        },
+        {
+          "name": "C4 - POST /api/availability/blocks (Rango invertido)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Cookie", "value": "{{sessionCookie}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"start_time\": \"2026-12-30T15:00:00.000Z\",\n  \"end_time\": \"2026-12-30T12:00:00.000Z\",\n  \"reason\": \"QA rango invertido API\"\n}" },
+            "url": "{{baseUrl}}/api/availability/blocks"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza rango invertido (400)', () => pm.response.to.have.status(400));"] } }]
+        },
+        {
+          "name": "C5 - DELETE /api/availability/blocks (UUID inexistente)",
+          "request": { "method": "DELETE", "header": [{ "key": "Cookie", "value": "{{sessionCookie}}" }], "url": "{{baseUrl}}/api/availability/blocks?id=00000000-0000-0000-0000-000000000000" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Devuelve 404 para UUID inexistente', () => pm.response.to.have.status(404));"] } }]
+        },
+        {
+          "name": "C6 - POST /api/availability/rules (Rango invertido en sábado)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Cookie", "value": "{{sessionCookie}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rules\": [\n    { \"day_of_week\": 6, \"start_time\": \"15:00\", \"end_time\": \"12:00\" }\n  ]\n}" },
+            "url": "{{baseUrl}}/api/availability/rules"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza regla invertida (400)', () => pm.response.to.have.status(400));"] } }]
+        },
+        {
+          "name": "C7 - PUT /api/professionals/settings (Duración negativa)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Cookie", "value": "{{sessionCookie}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"appointment_duration_minutes\": -10\n}" },
+            "url": "{{baseUrl}}/api/professionals/settings"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza duración negativa (400)', () => pm.response.to.have.status(400));"] } }]
+        },
+        {
+          "name": "C8 - POST /api/appointments/{{appointmentIdFuture}}/cancel (Autenticado)",
+          "request": { "method": "POST", "header": [{ "key": "Cookie", "value": "{{sessionCookie}}" }], "url": "{{baseUrl}}/api/appointments/{{appointmentIdFuture}}/cancel" }
+        }
+      ]
+    }
+  ]
+}
