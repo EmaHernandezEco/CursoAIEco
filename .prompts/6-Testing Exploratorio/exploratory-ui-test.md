@@ -39,7 +39,8 @@ Antes de preguntarme nada, lee lo que ya está escrito:
 > | Anotar lo que *habría* que probar sin entorno aislado | Pruebas de carga o de concurrencia |
 >
 > **Esto no cancela la sesión: la acota.** Un escenario que no se pueda ejecutar por falta de entorno **se diseña igual y se marca `No ejecutado`, con el motivo**. Es información para quien decida si vale la pena tener un entorno de pruebas.
-*   `.context/infrastructure/test-data-strategy.md` — de ahí salen los usuarios y roles de prueba. **Nunca me pidas una contraseña por chat ni abras el `.env` para leerla:** vive en el `.env` de la raíz (`TEST_USER_PASSWORD`, ver `.env.example`) y se referencia como variable.
+*   `.context/infrastructure/test-data-strategy.md` — de ahí salen los usuarios y roles de prueba. **Nunca me pidas una contraseña por chat ni abras el `.env` para leerla:** las credenciales viven en el `.env` de la raíz (`TEST_USER_EMAIL` y `TEST_USER_PASSWORD`, ver `.env.example`) y se referencian como variables.
+    *   **Fallback con cuenta descartable (Mailinator — crear una sola vez y reutilizar):** si `.env` ya tiene `TEST_USER_EMAIL` y `TEST_USER_PASSWORD`, **reutiliza esa cuenta** sin crear otra. Solo si no existe `.env` o faltan esas variables, **genera una única cuenta descartable con Mailinator** (avisando antes si el entorno es Producción sin aislamiento), **guárdala en `.env`** a partir de `.env.example` (verificando que `.env` esté en `.gitignore` y sin exponer jamás la contraseña en claro) para que los demás prompts de la Fase 6 la reutilicen, y **deja registro explícito en el reporte de sesión** de que se utilizó esta alternativa descartable (correo usado, ausencia previa de `.env` o `TEST_USER_EMAIL`/`TEST_USER_PASSWORD` y guardado en `.env`).
 *   `.context/PBI/epic-tree.md` — muéstrame las historias disponibles y déjame elegir cuál probar.
 
 Solo entonces pregúntame lo que no está escrito en ningún lado: **el foco de la sesión** y, si aplica, si hay documentación de API conocida.
@@ -111,6 +112,7 @@ Al terminar, confírmame:
 **Entorno:** [nombre real del entorno, según environments.md]
 **Duración:** [tiempo]
 **Modo de ejecución:** [Playwright MCP / Manual]
+**Cuenta de prueba:** [.env (`TEST_USER_EMAIL`) / Cuenta descartable Mailinator (`<correo>`, fallback por ausencia de `.env` o variables)]
 **Misión:** [objetivo]
 
 ## Escenarios Probados
@@ -174,6 +176,7 @@ Al terminar, confírmame:
 
 - **Lo que no se ejecutó no se reporta como pasado.** Un escenario sin evidencia se marca *No ejecutado*, nunca *PASS*.
 - **Nunca escribas una credencial en claro**, ni siquiera de un usuario de prueba. Referencia dónde está guardada.
+- **Si usaste el fallback de cuenta descartable con Mailinator**, déjalo registrado explícitamente en el encabezado (`Cuenta de prueba`), en **Datos de Prueba Utilizados** y en **Sin cobertura** (indicando que faltaba `.env` o `TEST_USER_EMAIL`/`TEST_USER_PASSWORD`).
 - **Nunca escribas datos personales reales** en las notas de sesión. Si el entorno tiene datos productivos, anonimiza lo que registres y dilo en "Sin cobertura".
 - Usa los nombres de entorno reales del proyecto, los que están en `environments.md`.
 - Las dos secciones de trazabilidad nunca se omiten. Si no quedó nada sin cubrir, escribe *"Ninguna"* y sigue.

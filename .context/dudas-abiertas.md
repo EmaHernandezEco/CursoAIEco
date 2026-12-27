@@ -189,4 +189,23 @@ Consolidado de las secciones **“Preguntas abiertas”** de los entregables pri
 * **[SCRUM-9 / SCRUM-23]** ¿Deben mantenerse o retirarse las tarjetas `"Clientes Totales"` e `"Ingresos Mes"` (`-- / En desarrollo`) observadas en `/dashboard`, dado que pagos y reportes están fuera de alcance en `prd.md` §1?
 * **[SCRUM-9 / SCRUM-23]** ¿Se mostrará un indicador de cupo (`X/10`) antes de llegar al límite, y cuándo habrá un entorno aislado (UAT) para verificar el límite de 10 clientes sin carga masiva en Producción?
 
+## Fase 6 — Documentación en vivo y Testing Exploratorio (24/12/2026)
+
+**Origen:** exploración con `documentar-historia` sobre `SCRUM-4`, `SCRUM-10`, `SCRUM-12`, `SCRUM-13`, `SCRUM-14` y `SCRUM-20`, más sesión exploratoria UI de `SCRUM-11` (`session-2026-12-24-bloqueos-horarios.md`).
+
+* **[SCRUM-1 / SCRUM-4]** ¿Debe conservarse el texto actual de confirmación en `/forgot-password` (`"Si <correo> está registrado..."`) y eliminarse el enlace redundante (`"Volver al Login"` + `"Volver al inicio de sesión"`)?
+* **[SCRUM-6 / SCRUM-10]** ¿Es definitiva la lista cerrada de duraciones (`15, 30, 45, 60, 90, 120` min) o debe permitirse `50 minutos` (como pidieron los psicólogos en entrevistas)?
+* **[SCRUM-6 / SCRUM-10]** ¿Debe precargarse un intervalo horario por defecto al activar un día inactivo en `"Horario Semanal Recurrente"` y mostrarse un aviso antes de sobrescribir toda la disponibilidad semanal?
+* **[SCRUM-6 / SCRUM-11]** Confirmado que el sistema permite crear bloqueos en fechas pasadas (`SCRUM-24`) y sin límite de longitud en `Motivo (Opcional)` provocando desborde severo de layout (`SCRUM-25`). ¿Qué límite de caracteres y regla de fechas pasadas aprueba Producto?
+* **[SCRUM-6 / SCRUM-12 y SCRUM-13]** Tras cancelar el único turno futuro (`POST /api/appointments/[id]/cancel` → `200`), `"Próximas Citas"` pasó a `"No tienes citas próximas"` pero los KPI `"Citas Hoy: 1"` y `"Próxima Cita: 10:00"` permanecieron sin actualizarse. ¿Se confirma como defecto de filtrado/refresco?
+* **[SCRUM-6 / SCRUM-13]** Confirmado el 24/12/2026 que la cancelación desde el panel tampoco entrega correo de aviso al cliente en Mailinator (`qa-cliente-20261223@mailinator.com`). ¿Qué impide la entrega de correos transaccionales desde Producción?
+* **[SCRUM-7 / SCRUM-14]** Confirmado en vivo que `/<slug>` usa un selector de fecha individual (no calendario semanal), no tiene límite máximo futuro (`#63`: ofrece slots en `2027-12-23`) y `GET /api/public/availability` devuelve 8 slots disponibles para una fecha pasada (`2025-12-18`, incumpliendo `RN-03`). ¿Cuándo se aplicará validación backend de fechas pasadas y horizonte máximo?
+* **[SCRUM-7 / SCRUM-14]** ¿Se reemplazará la pantalla `404` genérica de Next.js en inglés (`"404 This page could not be found."`) por una pantalla en español para `slug` inexistente?
+* **[SCRUM-9 / SCRUM-20]** Confirmado en `/dashboard/clients` que el botón `"+ Nuevo Cliente"` se muestra habilitado pero no ejecuta ninguna acción al hacer clic. ¿La carga manual de clientes quedó en desarrollo, fue deshabilitada o es una regresión respecto de `#50`?
+* **[SCRUM-1 / SCRUM-2]** Confirmado en vivo el ticket `#15`: registrar `qa-test-20261224@example.com` devuelve `400` y expone el mensaje crudo en inglés `Email address "..." is invalid`. Además, `"Esta dirección de email ya está en uso."` no incluye enlace a `/forgot-password` y el cliente consulta `GET .../rest/v1/professionals?select=id&slug=eq.<slug>` sin sesión antes de registrar. ¿Se traducirá el error, se agregará el enlace y se revisará la consulta pública de slugs?
+* **[SCRUM-7 / SCRUM-15]** Los campos `"Nombre Completo"` y `"Correo Electrónico"` en `/<slug>` no tienen límite `maxLength` (`-1`). ¿Qué límites de longitud y validación de fecha pasada en `POST /api/public/appointments` (`RN-03`) se implementarán?
+* **[SCRUM-7 / SCRUM-16]** **Crítico:** al consultar `/qa-curso-eco-2026-147` desde `America/Mexico_City` (`UTC-6`) instantes después de reservar `14:00` (`17:00Z`), `GET /api/public/availability` mostró etiquetas fijas en `UTC-3` sin leyenda de huso horario **y volvió a listar `14:00` ya reservado como disponible** (posible caché Edge/Next.js). ¿Se deshabilitará caché (`no-store`) y se convertirá o explicitará la zona horaria?
+
+
+
 
