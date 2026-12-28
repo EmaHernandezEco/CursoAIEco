@@ -54,6 +54,14 @@ Si el reporte menciona archivos específicos, lístalos explícitamente en la se
 *   **Si tienes el MCP de Atlassian:** pregúntame si quiero crearlo en Jira.
     1.  **Antes de crear nada, comprueba qué tipos de actividad existen en ese espacio.** El tipo de un defecto se llama **`Error`** en la interfaz en español y `Bug` en la inglesa — son el mismo. **Si no existe ninguno de los dos, avísame y no lo sustituyas en silencio por `Tarea`.**
     2.  Créalo con el tipo que exista, devuélveme la `ISSUE_KEY` y el resumen de campos cargados, y usa esa key en el archivo local.
+    3.  **Adjuntar archivos de evidencia en Jira (capturas `.png`, logs HTTP `.md`, etc.):** dado que el MCP de Atlassian no dispone de una herramienta para subir adjuntos binarios, **al finalizar la creación del ticket (o de todos los tickets del lote si se reportan varios bugs juntos)** hazme **una única consulta** preguntando si quiero adjuntar los archivos de evidencia directamente en Jira (además de las rutas referenciadas en la descripción) — sin preguntar bug por bug.
+        *   **Si respondo que sí:** verifica mediante shell/script —**sin leer ni imprimir nunca los valores en contexto**— si el archivo local `.env` tiene configuradas las variables `JIRA_BASE_URL`, `JIRA_EMAIL` y `JIRA_API_TOKEN` (definidas en `.env.example`).
+        *   **Si falta `.env` o alguna de esas variables**, muéstrame el siguiente paso a paso para configurarlas en `.env` y espera mi confirmación antes de subir nada:
+            1.  `JIRA_BASE_URL`: URL del sitio de Jira (por ejemplo, la definida en `AGENTS.md`, sin barra final).
+            2.  `JIRA_EMAIL`: correo electrónico con el que se inicia sesión en la cuenta de Atlassian.
+            3.  `JIRA_API_TOKEN`: abrir `https://id.atlassian.com/manage-profile/security/api-tokens` → clic en **"Crear token de API"** (opción clásica/estándar) → asignar nombre descriptivo y vencimiento → copiar el token (se muestra una sola vez) y pegarlo en la línea `JIRA_API_TOKEN=` de `.env`.
+            4.  Recordar explícitamente que `.env` está en `.gitignore` y que **nunca debe pegarse el token en el chat**.
+        *   **Cuando las variables estén presentes**, sube en una sola pasada los archivos de evidencia de todos los tickets recién creados mediante la API REST oficial de Jira (`POST {JIRA_BASE_URL}/rest/api/3/issue/{ISSUE_KEY}/attachments`, con cabecera `X-Atlassian-Token: no-check` y autenticación Basic resuelta por la shell/script desde `.env`), verificando primero los adjuntos ya existentes en cada issue para evitar duplicados y reportando únicamente la lista de archivos subidos y su código HTTP (nunca tokens, correos ni cabeceras `Authorization`).
 *   **Si no lo tienes, no hay proyecto en Jira, o el MCP no responde:** no te detengas. Escribe igual el archivo local con un ID temporal (`BUG-01`), deja el campo `**Estado de sincronización:** PENDIENTE DE SUBIR A JIRA` y **avísame en la confirmación final**.
 
 ---
@@ -65,6 +73,7 @@ Si el reporte menciona archivos específicos, lístalos explícitamente en la se
 Al terminar, confírmame:
 *   La ruta exacta del archivo que escribiste.
 *   La severidad y prioridad que asignaste, y por qué.
+*   Si la evidencia se adjuntó en Jira o quedó solo referenciada por ruta.
 *   **Si quedó pendiente de subir a Jira, dímelo aquí.**
 
 El contenido debe seguir esta estructura:
